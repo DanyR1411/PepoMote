@@ -1,6 +1,7 @@
 package dev.pepotech.pepomote.control
 
 import android.view.InputDevice
+import android.view.InputEvent
 import android.view.KeyEvent
 import android.view.MotionEvent
 
@@ -48,9 +49,10 @@ object ExternalPad {
         sideways: Boolean,
         feedback: (Int, Boolean) -> Unit
     ): Boolean {
-        // Algunos mandos reportan sus botones como KEYBOARD; los keycodes de
-        // gamepad se aceptan igual, pero la cruceta de un teclado no.
-        if (!active || !(isGamepad(event.source) || KeyEvent.isGamepadButton(event.keyCode)) ||
+        // Algunos mandos reportan sus botones como KEYBOARD; los BUTTON_*
+        // se aceptan igual, pero la cruceta de un teclado no (isGamepadButton
+        // de Android también cuenta DPAD_* como botón de mando).
+        if (!active || !(isGamepad(event) || isGamepadButtonCode(event.keyCode)) ||
             !owns(event.deviceId)
         ) return false
         this.feedback = feedback
@@ -83,7 +85,7 @@ object ExternalPad {
         sideways: Boolean,
         feedback: (Int, Boolean) -> Unit
     ): Boolean {
-        if (!active || !isGamepad(event.source) || event.actionMasked != MotionEvent.ACTION_MOVE) return false
+        if (!active || !isGamepad(event) || event.actionMasked != MotionEvent.ACTION_MOVE) return false
         if (!owns(event.deviceId)) return false
         this.feedback = feedback
 
@@ -152,8 +154,16 @@ object ExternalPad {
         return deviceId == id
     }
 
-    private fun isGamepad(source: Int): Boolean =
-        source and (InputDevice.SOURCE_GAMEPAD or InputDevice.SOURCE_JOYSTICK) != 0
+    // Los SOURCE_* comparten bits de clase (SOURCE_CLASS_MASK), así que un
+    // `source and GAMEPAD != 0` coge también un teclado. isFromSource compara
+    // clase y tipo como Android espera.
+    private fun isGamepad(event: InputEvent): Boolean =
+        event.isFromSource(InputDevice.SOURCE_GAMEPAD) ||
+            event.isFromSource(InputDevice.SOURCE_JOYSTICK)
+
+    /** Solo los keycodes BUTTON_* (96..110): ni DPAD_* ni teclas de teclado. */
+    private fun isGamepadButtonCode(keyCode: Int): Boolean =
+        keyCode in KeyEvent.KEYCODE_BUTTON_A..KeyEvent.KEYCODE_BUTTON_MODE
 
     private fun hasAxis(event: MotionEvent, axis: Int): Boolean =
         event.device?.getMotionRange(axis) != null

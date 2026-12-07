@@ -32,6 +32,16 @@ class AppPrefsTest {
         assertFalse(AppPrefs.mediaEverywhere(context))
     }
 
+    /** El mando físico no captura teclas hasta que se enciende a mano. */
+    @Test fun elMandoFisicoVieneApagadoYSeRecuerda() {
+        val context: Context = RuntimeEnvironment.getApplication()
+        assertFalse(AppPrefs.externalPad(context))
+        AppPrefs.setExternalPad(context, true)
+        assertTrue(AppPrefs.externalPad(context))
+        AppPrefs.setExternalPad(context, false)
+        assertFalse(AppPrefs.externalPad(context))
+    }
+
     /**
      * Mando universal: el giro no está elegido hasta que se contesta la
      * pregunta de la primera vez, y mientras tanto va apagado. Las dos
