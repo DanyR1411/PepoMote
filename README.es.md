@@ -83,6 +83,7 @@ En Ajustes del móvil eliges cuánto: **Alta**, **Normal**, **Baja** o **Apagada
 - **Nunchuk en el mismo móvil** (1.5.5): los juegos que piden Nunchuk (Super Mario Galaxy, Zelda, Metroid Prime…) funcionan con un solo móvil: el mando se pone solo de lado y tienes el Nunchuk en la mano izquierda (stick, C, Z) y el Mando de Wii en la derecha (A, B, cruceta, −/+/Home, 1/2), apuntando con el móvil como siempre. Viene apagado: enciéndelo con el chip **Nunchuk** o en Ajustes (se recuerda); apagado, de lado es el mando NES. Detalles en [docs/SETUP-DOLPHIN.md](docs/SETUP-DOLPHIN.md)
 - **Nunchuk en un segundo móvil**: toca **Nunchuk** en el otro móvil: stick, C, Z y su propio acelerómetro alimentan el Nunchuk emulado de tu Wiimote, configurado solo en Dolphin
 - Botones físicos de volumen = A / B. En Android se conservan las pulsaciones rápidas aunque varios eventos lleguen juntos
+- **Mando físico en Android** (Ajustes → *Mando físico*): empareja un gamepad Bluetooth/USB con el móvil y usa A/B/X/Y, cruceta, gatillos, ambos sticks y sus clicks en lugar de la pantalla táctil. Los botones en pantalla se iluminan y suenan al pulsarlos. Funciona con la app abierta (Android solo entrega los eventos del mando a la ventana en foco)
 - Gira el móvil y tienes un mando estilo NES (juegos 2D) - o un Wii U GamePad completo en modo Wii U
 - Arranque con el sistema opcional (solo bandeja, sin ventana)
 - Emparejado por QR una vez; reconexión de un toque; autodescubrimiento en tu red

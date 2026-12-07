@@ -13,6 +13,8 @@ import android.view.WindowManager
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -45,6 +47,7 @@ import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import dev.pepotech.pepomote.control.AppPrefs
 import dev.pepotech.pepomote.control.ButtonState
+import dev.pepotech.pepomote.control.ExternalPad
 import dev.pepotech.pepomote.control.Haptics
 import dev.pepotech.pepomote.control.LocaleHelper
 import dev.pepotech.pepomote.control.PressMode
@@ -87,6 +90,7 @@ import dev.pepotech.pepomote.ui.screens.OnboardingScreen
 import dev.pepotech.pepomote.ui.screens.PairScreen
 import dev.pepotech.pepomote.ui.screens.SettingsScreen
 import dev.pepotech.pepomote.ui.theme.PepoMoteTheme
+import dev.pepotech.pepomote.ui.components.PhysicalPadFeedback
 import dev.pepotech.pepomote.ui.components.UpdateHost
 
 /**
@@ -355,9 +359,14 @@ class MainActivity : ComponentActivity() {
         foreground = true
         hideSystemBars()
         RotationSuggester.start(this)
+        // Tras un reset del enlace (cambio de modo, escáner QR), si el mando
+        // sigue físicamente pulsado volvemos a publicar su estado.
+        ExternalPad.reapply()
     }
 
     override fun onPause() {
+        // Sin foco no llega el ACTION_UP: soltar aquí evita un botón clavado.
+        ExternalPad.releaseAll()
         foreground = false
         RotationSuggester.stop()
         super.onPause()
@@ -365,7 +374,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) hideSystemBars()
+        if (hasFocus) hideSystemBars() else ExternalPad.releaseAll()
     }
 
     /**
@@ -381,6 +390,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        ExternalPad.releaseAll()
         ScreenLink.setForeground(false)
         LinkForegroundService.setAppVisible(false)
         super.onStop()
@@ -444,6 +454,9 @@ class MainActivity : ComponentActivity() {
     // Activity's public key hook is inherited through AndroidX Core's restricted override.
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (padInputActive() &&
+            ExternalPad.key(event, true, padSideways(), ::padFeedback)
+        ) return true
         val bit = when (event.keyCode) {
             KeyEvent.KEYCODE_VOLUME_UP -> ButtonState.A
             KeyEvent.KEYCODE_VOLUME_DOWN -> ButtonState.B
@@ -469,6 +482,36 @@ class MainActivity : ComponentActivity() {
             }
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    /** Sticks y hat del mando físico (un gamepad HID ya emparejado en Android). */
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (padInputActive() &&
+            ExternalPad.motion(event, true, padSideways(), ::padFeedback)
+        ) return true
+        return super.dispatchGenericMotionEvent(event)
+    }
+
+    /** Solo con mando abierto, enlace vivo y sin campo de texto enfocado. */
+    private fun padInputActive(): Boolean {
+        if (!foreground || !AppPrefs.externalPad(this)) return false
+        if ((getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.isAcceptingText == true) {
+            return false
+        }
+        val link = LinkState.flow.value
+        return (currentScreen == Screen.Controller || currentScreen == Screen.Nunchuk) && link.alive
+    }
+
+    /** La misma cruceta girada que usa el mando en pantalla. */
+    private fun padSideways(): Boolean = Route.sidewaysDpad(LinkState.flow.value)
+
+    /** Bit, eco visual en el botón de pantalla y sonido/vibración de siempre. */
+    private fun padFeedback(bit: Int, down: Boolean) {
+        PhysicalPadFeedback.show(bit, down)
+        if (down) {
+            if (bit == ButtonState.A) UiSounds.pop() else UiSounds.blip()
+            Haptics.tap(window.decorView, HapticFeedbackConstants.KEYBOARD_TAP)
+        }
     }
 }
 

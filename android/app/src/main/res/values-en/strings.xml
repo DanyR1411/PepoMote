@@ -77,6 +77,8 @@
     <!-- settings -->
     <string name="vol_title">Volume buttons = A / B</string>
     <string name="vol_sub">With the controller open: volume up = A, volume down = B trigger. Play with your phone’s physical buttons</string>
+    <string name="external_pad_title">Physical gamepad (Bluetooth/USB)</string>
+    <string name="external_pad_sub">Use a gamepad paired with your phone instead of the touch screen: A/B/X/Y, D-pad, triggers, sticks and stick clicks. Only while the app is open</string>
     <string name="sounds_title">Sounds</string>
     <string name="sounds_sub">Button beeps and the connect/disconnect melody (vibration stays)</string>
     <string name="slide_press_title">Slide to press</string>

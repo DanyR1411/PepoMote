@@ -83,6 +83,7 @@ In the phone's Settings you choose how much: **High**, **Normal**, **Low** or **
 - **Nunchuk on the same phone** (1.5.5): games that ask for a Nunchuk (Super Mario Galaxy, Zelda, Metroid Prime…) just work with one phone: the controller turns sideways by itself and you get the Nunchuk under your left hand (stick, C, Z) and the Wii Remote under your right (A, B, D-pad, −/+/Home, 1/2), still pointing with the phone. Off by default: turn it on with the **Nunchuk** chip or in Settings (remembered); off, sideways is the NES pad. Details in [docs/SETUP-DOLPHIN.md](docs/SETUP-DOLPHIN.md)
 - **Nunchuk on a second phone**: tap **Nunchuk** on the other phone: stick, C, Z and its own accelerometer feed the emulated Nunchuk of your Wiimote, configured in Dolphin for you
 - Physical volume keys = A / B triggers. On Android, quick presses are preserved even when several events arrive together
+- **Physical gamepad on Android** (Settings → *Physical gamepad*): pair a Bluetooth/USB controller with the phone and use A/B/X/Y, D-pad, triggers, both sticks and stick clicks instead of the touch screen. The on-screen buttons light up and sound as you press them. It works while the app is open (Android only delivers controller events to the window in focus)
 - Turn the phone sideways for a NES-style pad (2D games) - or a full Wii U GamePad in Wii U mode
 - Optional start-with-the-system (tray only, no window)
 - One QR pairing; reconnects with one tap; auto-discovery on your LAN

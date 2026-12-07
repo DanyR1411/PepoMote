@@ -202,6 +202,7 @@ fun SettingsScreen(onNewPairing: () -> Unit, onBack: () -> Unit) {
     var kbClick by remember { mutableStateOf(AppPrefs.keyboardClickFirst(context)) }
     var padAim by remember { mutableStateOf(AppPrefs.padAimEnabled(context)) }
     var volB by remember { mutableStateOf(AppPrefs.volDownIsB(context)) }
+    var externalPad by remember { mutableStateOf(AppPrefs.externalPad(context)) }
     var sounds by remember { mutableStateOf(AppPrefs.soundsEnabled(context)) }
     var slidePress by remember { mutableStateOf(AppPrefs.slidePress(context)) }
     var stickyPress by remember { mutableStateOf(AppPrefs.stickyPress(context)) }
@@ -330,6 +331,38 @@ fun SettingsScreen(onNewPairing: () -> Unit, onBack: () -> Unit) {
                     onCheckedChange = {
                         volB = it
                         AppPrefs.setVolDownIsB(context, it)
+                    },
+                    colors = SwitchDefaults.colors(checkedTrackColor = PepoColors.Blue)
+                )
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
+        // Mando físico (Bluetooth/USB) como alternativa a la pantalla táctil
+        Card(
+            shape = MaterialTheme.shapes.medium,
+            colors = CardDefaults.cardColors(containerColor = PepoColors.Card),
+            border = BorderStroke(1.5.dp, PepoColors.CardBorder),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.external_pad_title), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(R.string.external_pad_sub),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                Switch(
+                    checked = externalPad,
+                    onCheckedChange = {
+                        externalPad = it
+                        AppPrefs.setExternalPad(context, it)
                     },
                     colors = SwitchDefaults.colors(checkedTrackColor = PepoColors.Blue)
                 )

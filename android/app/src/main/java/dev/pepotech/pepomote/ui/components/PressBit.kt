@@ -93,16 +93,55 @@ class PressRegistry(private val view: View? = null) {
             is PressEvent.Release -> release(event.bit)
         }
     }
+
+    /**
+     * Eco visual de una fuente que no es un dedo (mando físico). No toca el
+     * conjunto `down`, que pertenece a los gestos táctiles: solo mueve el
+     * color del botón. El bit y el sonido los hace quien llama.
+     */
+    fun visualFromPad(bit: Int, down: Boolean) {
+        entries[bit]?.onDown?.invoke(down)
+    }
 }
 
 /** El registro de la pantalla, si la pantalla lo ha montado. */
 val LocalPressRegistry = staticCompositionLocalOf<PressRegistry?> { null }
 
+/**
+ * Registro de la pantalla visible, para que la Activity pueda iluminar el
+ * mismo botón cuando se pulsa con un mando físico. Lo enlaza
+ * [rememberPressRegistry]; cuando la pantalla se va, se suelta.
+ */
+object PhysicalPadFeedback {
+    @Volatile
+    private var current: PressRegistry? = null
+
+    internal fun bind(registry: PressRegistry?) {
+        current = registry
+    }
+
+    internal fun unbind(registry: PressRegistry) {
+        if (current === registry) current = null
+    }
+
+    /** @return true si había un botón en pantalla al que enseñar el eco. */
+    fun show(bit: Int, down: Boolean): Boolean {
+        val registry = current ?: return false
+        registry.visualFromPad(bit, down)
+        return true
+    }
+}
+
 /** El registro de esta pantalla, con la vista para la vibración. */
 @Composable
 fun rememberPressRegistry(): PressRegistry {
     val view = LocalView.current
-    return remember(view) { PressRegistry(view) }
+    val registry = remember(view) { PressRegistry(view) }
+    DisposableEffect(registry) {
+        PhysicalPadFeedback.bind(registry)
+        onDispose { PhysicalPadFeedback.unbind(registry) }
+    }
+    return registry
 }
 
 /**

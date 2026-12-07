@@ -77,6 +77,8 @@
     <!-- ajustes -->
     <string name="vol_title">Botones de volumen = A / B</string>
     <string name="vol_sub">Con el mando abierto: subir volumen = A, bajar = gatillo B. Juega con los botones físicos del móvil</string>
+    <string name="external_pad_title">Mando físico (Bluetooth/USB)</string>
+    <string name="external_pad_sub">Usa un gamepad emparejado con el móvil en lugar de la pantalla táctil: A/B/X/Y, cruceta, gatillos, sticks y clicks. Solo con la app abierta</string>
     <string name="sounds_title">Sonidos</string>
     <string name="sounds_sub">Bips de botones y melodía de conexión/desconexión (la vibración se mantiene)</string>
     <string name="slide_press_title">Pulsar deslizando</string>

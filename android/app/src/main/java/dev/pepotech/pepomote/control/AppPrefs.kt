@@ -56,6 +56,21 @@ object AppPrefs {
     }
 
     /**
+     * Mando físico (Bluetooth/USB) como alternativa a la pantalla táctil.
+     * Apagado de serie: el gamepad no debe quitarle el foco a la navegación
+     * por teclado de Ajustes ni a los botones de la app.
+     */
+    fun externalPad(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("externalPad", false)
+
+    fun setExternalPad(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putBoolean("externalPad", value).apply()
+        if (!value) ExternalPad.releaseAll()
+    }
+
+    /**
      * Nunchuk en el mismo móvil (modo Dolphin): el mando lleva su propio
      * Nunchuk y en apaisado sale el trazado con stick, C y Z. Apagado de
      * serie (entrar en Dolphin nunca lo enciende solo); se recuerda porque
